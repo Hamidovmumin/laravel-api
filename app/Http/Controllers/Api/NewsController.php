@@ -14,35 +14,26 @@ class NewsController extends Controller
         $request->validate([
             'title' => 'required',
             'description' => 'required',
-            'image' => 'string',
+            'image' => 'file|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        $imagePath = null;
-        if($request->image){
-            // prefiksi silmek -> data:image/jpeg;base64
-            $base64 = preg_replace('#^data:image/\w+;base64,#i', '', $request->image);
-        }
 
-        // decode
-        $imageData = base64_decode($base64);
-
-        if($imageData===false){
-            return response()->json(['error'=>'invalid base64'],422);
-        }
-
-        // file adi
-        $fileName = 'news/'. Str::random(20) . '.png';
-
-        // storage-a yaz
-        Storage::disk('public')->put($fileName, $imageData);
-        $imagePath = $fileName;
+        $file = $request->file('image');
+        $fileName = time() . uniqid() . "-" . $file->getClientOriginalName();
+        $path = Storage::disk('public')->putFileAs("news", $file, $fileName);
 
         $news = News::create([
             'title' => $request->title,
             'description' => $request->description,
-            'image' => $imagePath,
+            'image' => $path,
         ]);
 
-        return response()->json($news,201);
+        return response()->json([
+            'id' => $news->id,
+            'title' => $news->title,
+            'description' => $news->description,
+            'image' => $news->image,
+            'image_url' => asset('storage/'.$news->image), // burda link yaradılır
+        ],201);
     }
 }
