@@ -13,9 +13,13 @@ class AuthController extends Controller
     public function register(Request $request){
         $request->validate([
             'name' => 'required',
-            'email' => 'required',
+            'email' => 'required|email',
             'password' => 'required',
         ]);
+
+        if(User::where('email', $request->email)->exists()){
+            return response()->json(["message" => "Bu email artıq mövcuddur."],422);
+        }
 
         $user = User::create([
             'name' => $request->name,

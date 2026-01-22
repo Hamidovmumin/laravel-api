@@ -33,7 +33,7 @@ class NewsController extends Controller
             'title' => $news->title,
             'description' => $news->description,
             'image' => $news->image,
-            'image_url' => asset('storage/'.$news->image), // burda link yaradılır
+            'image_url' => asset('storage/'.$news->image),
         ],201);
     }
 }
